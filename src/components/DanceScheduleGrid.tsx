@@ -29,11 +29,15 @@ function SessionCard({
   placement,
   showGca,
   levelInHeader,
+  levelException,
 }: {
   placement: DanceSessionPlacement
   showGca: boolean
   // The column header already names this card's level — see computeRoomHeaderLevels.
   levelInHeader: boolean
+  // The card's level differs from its column header's — shown in italics so it
+  // stands out as the exception (computeRoomHeaderLevels).
+  levelException: boolean
 }) {
   const { session, rowStart, rowSpan, columnStart, columnSpan } = placement
   const isRoomless = session.location.kind === 'roomless'
@@ -60,7 +64,9 @@ function SessionCard({
   return (
     <div className={isRoomless ? styles.roomlessCard : styles.card} style={style}>
       <div className={isRoomless ? styles.roomlessCardContent : undefined}>
-        {levels && <p className={styles.levels}>{levels}</p>}
+        {levels && (
+          <p className={levelException ? `${styles.levels} ${styles.levelException}` : styles.levels}>{levels}</p>
+        )}
         <p className={styles.details}>{detailsContent(session)}</p>
         {showTimeRange && <p className={styles.gca}>{formatSessionTimeRange(session)}</p>}
         {cuers && <p className={styles.details}>{cuerLineContent(session)}</p>}
@@ -99,7 +105,7 @@ export function DanceScheduleGrid({
 
   const gridTemplateColumns = `${TIME_COLUMN_WIDTH} repeat(${Math.max(visibleRooms.length, 1)}, ${ROOM_COLUMN_WIDTH})`
   const emptyCells = computeEmptyGridCells(totalRows, visibleRooms.length, placements)
-  const { headerLevels, isLevelInHeader } = computeRoomHeaderLevels(placements, visibleRooms.length)
+  const { headerLevels, isLevelInHeader, isLevelException } = computeRoomHeaderLevels(placements, visibleRooms.length)
 
   return (
     <StickyScrollGrid
@@ -123,6 +129,7 @@ export function DanceScheduleGrid({
           placement={placement}
           showGca={showGca}
           levelInHeader={isLevelInHeader(placement)}
+          levelException={isLevelException(placement)}
         />
       ))}
     </StickyScrollGrid>

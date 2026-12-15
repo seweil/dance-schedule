@@ -72,9 +72,16 @@ describe('computeRoomHeaderLevels', () => {
     it('names Plus in a Plus room with an Intro to Plus (for MS and MS+ dancers)', () => {
       const intro = place(structured(['MS', 'MSX']), 0)
       const cards = [plus(), plus(), intro, plus()]
-      const { headerLevels, isLevelInHeader } = computeRoomHeaderLevels(cards, 1)
+      const { headerLevels, isLevelInHeader, isLevelException } = computeRoomHeaderLevels(cards, 1)
       expect(headerLevels).toEqual(['Plus'])
       expect(cards.map(isLevelInHeader)).toEqual([true, true, false, true])
+      expect(cards.map(isLevelException)).toEqual([false, false, true, false])
+    })
+
+    it('marks no exceptions in a column with no header level', () => {
+      const cards = [ms(), plus()]
+      const { isLevelException } = computeRoomHeaderLevels(cards, 1)
+      expect(cards.map(isLevelException)).toEqual([false, false])
     })
 
     it('keeps the column per-card with three exceptions', () => {

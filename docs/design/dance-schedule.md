@@ -1807,7 +1807,9 @@ line under the room name, and those cards drop their own level line
 A) (MS+)").
 - **One or two exceptions:** the header names the most common level as long
   as at most two cards differ from it (`EXCEPTION_LIMIT`) and they're
-  outnumbered by it. Each exception keeps its level line in its cell. Added
+  outnumbered by it. Each exception keeps its level line in its cell, in
+  italics so it stands out from the header's level (`.levelException`, also
+  per direct product decision). Added
   the same day, per direct product decision: one or two MS+ cards in an MS
   room, and an "Intro to Plus" — for MS and MS+ dancers, so labeled "MS,
   MS+" — in a Plus room (MidWinter2027's Saturday Hall C). Its Holiday Inn

@@ -576,6 +576,14 @@
   text-overflow: ellipsis;
 }
 
+/* A card whose level differs from its column header's (the Room Schedule's
+   one or two exceptions, e.g. an Intro to Plus marked "MS, MS+" in a Plus
+   room) — italic, so it reads as the exception rather than the column's own
+   level. See computeRoomHeaderLevels.ts. */
+.levelException {
+  font-style: italic;
+}
+
 .details {
   margin: 0;
   overflow-wrap: anywhere;

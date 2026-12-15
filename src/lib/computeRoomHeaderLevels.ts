@@ -12,6 +12,10 @@ export interface RoomHeaderLevels {
   // column it covers. An exception (an "Intro to Plus" in a Plus room) doesn't,
   // so it keeps its level line.
   isLevelInHeader: (placement: DanceSessionPlacement) => boolean
+  // Whether a card is one of a column's exceptions: it has a level of its own,
+  // in a column whose header names a different one. Its level line is styled
+  // to stand out from the header's (per direct product decision).
+  isLevelException: (placement: DanceSessionPlacement) => boolean
 }
 
 // How many cards in a column may differ from its header level and still let
@@ -70,15 +74,21 @@ export function computeRoomHeaderLevels(
     }
   }
   const headerLevels = cardsByColumn.map(headerLevelFor)
+  const isLevelInHeader = (placement: DanceSessionPlacement) => {
+    const levels = formatSessionLevels(placement.session)
+    return (
+      placement.session.location.kind !== 'roomless' &&
+      !!levels &&
+      coveredColumns(placement).every((column) => headerLevels[column] === levels)
+    )
+  }
   return {
     headerLevels,
-    isLevelInHeader: (placement) => {
-      const levels = formatSessionLevels(placement.session)
-      return (
-        placement.session.location.kind !== 'roomless' &&
-        !!levels &&
-        coveredColumns(placement).every((column) => headerLevels[column] === levels)
-      )
-    },
+    isLevelInHeader,
+    isLevelException: (placement) =>
+      placement.session.location.kind !== 'roomless' &&
+      !!formatSessionLevels(placement.session) &&
+      !isLevelInHeader(placement) &&
+      coveredColumns(placement).some((column) => !!headerLevels[column]),
   }
 }

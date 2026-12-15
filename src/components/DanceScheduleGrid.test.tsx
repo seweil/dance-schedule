@@ -339,6 +339,35 @@ describe('DanceScheduleGrid', () => {
       expect(headers[0]).toHaveAttribute('title', 'Ballroom Centre (Plus)')
       // Only the mixed column's two cards keep a level line.
       expect([...container.querySelectorAll('p.levels')].map((p) => p.textContent)).toEqual(['Plus', 'MS'])
+      // Neither is an exception: their column has no header level.
+      expect(container.querySelectorAll('p.levelException')).toHaveLength(0)
+    })
+
+    it('italicizes an exception card\'s level in a column whose header names another', () => {
+      const { container } = render(
+        <DanceScheduleGrid
+          layout={makeLayout({
+            placements: [1, 3, 5].map((rowStart, i) => ({
+              session: plus([`Caller ${i}`]),
+              rowStart,
+              rowSpan: 1,
+              columnStart: 0,
+              columnSpan: 1,
+            })).concat({
+              session: { ...STRUCTURED_SESSION, levels: ['MS', 'MSX'], callers: ['Intro Caller'] },
+              rowStart: 7,
+              rowSpan: 1,
+              columnStart: 0,
+              columnSpan: 1,
+            }),
+          })}
+          showGca
+          onShowAllLevels={() => {}}
+        />,
+      )
+      expect(container.querySelector('.columnSublabel')?.textContent).toBe('Plus')
+      const exceptions = [...container.querySelectorAll('p.levelException')]
+      expect(exceptions.map((p) => p.textContent)).toEqual(['MS, MS+'])
     })
   })
 
