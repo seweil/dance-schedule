@@ -85,7 +85,11 @@ export function StickyScrollGrid({
           position starts far below the visible area, so top: 0 sticky never has
           anything to pull back into view — confirmed live, they silently never
           appeared. Leading with a zero-height natural position instead means they
-          start already inside the viewport, exactly where sticky needs them. */}
+          start already inside the viewport, exactly where sticky needs them. Only
+          here: a second pair left after the grid (until 2026-12-15) did nothing
+          visible, but its ::before bands, each as tall as the visible panel,
+          hung below the last row and added that much blank scroll past the end
+          of the day. */}
       <div className={styles.edgeLeft} aria-hidden="true" />
       <div className={styles.edgeRight} aria-hidden="true" />
       <div className={styles.headerWrapper} ref={headerRef}>
@@ -203,8 +207,6 @@ export function StickyScrollGrid({
           )}
         </div>
       </div>
-      <div className={styles.edgeLeft} aria-hidden="true" />
-      <div className={styles.edgeRight} aria-hidden="true" />
     </div>
   )
 }

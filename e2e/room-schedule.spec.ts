@@ -74,6 +74,14 @@ test('desktop: the panel itself scrolls both directions, unaffected by the mobil
   expect(scrollWidth).toBeGreaterThan(clientWidth)
   expect(scrollHeight).toBeGreaterThan(clientHeight)
 
+  // ...but no further than the grid itself: nothing hangs below the last row.
+  // Two leftover edge-fade anchors after the grid once added a whole panel's
+  // height of blank scroll past the end of the day.
+  const gridHeight = await panel.evaluate((el) =>
+    [...el.children].reduce((sum, child) => sum + child.getBoundingClientRect().height, 0),
+  )
+  expect(scrollHeight).toBeLessThanOrEqual(Math.ceil(gridHeight) + 2)
+
   // The page itself barely scrolls past the panel at all — the panel's own
   // max-height: 70vh is what caps the real, large scroll instead (confirmed
   // above via the panel's own scrollHeight/clientHeight). The "Raw data" link
