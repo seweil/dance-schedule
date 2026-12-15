@@ -5,13 +5,13 @@ import { pdfProgramGridParser } from './pdfProgramGrid'
 // The real 2027 Oregon Mid-Winter Festival PDF, end to end: PDF reading (gridlines
 // recovered from drawing operators, text positions) plus layout parsing, which
 // src/lib/parseProgramGridPdf.test.ts covers rule by rule on synthetic grids.
+// MidWinter2027 now reads the organizer's spreadsheet instead (xlsx-program-grid),
+// so its 2026-11-18 PDF is kept here as this format's fixture.
+const MIDWINTER_PDF_FIXTURE = path.resolve('dance-schedule-parsers/fixtures/midwinter2027-2026-11-18.pdf')
+
 describe('pdfProgramGridParser', () => {
   const contentDir = path.resolve('content/MidWinter2027')
-  const parse = () =>
-    pdfProgramGridParser.parse(
-      path.join(contentDir, 'data', pdfProgramGridParser.sourceFileName),
-      path.join(contentDir, 'config.yaml'),
-    )
+  const parse = () => pdfProgramGridParser.parse(MIDWINTER_PDF_FIXTURE, path.join(contentDir, 'config.yaml'))
 
   it('parses the real festival schedule with no errors', async () => {
     const { sessions, errors } = await parse()

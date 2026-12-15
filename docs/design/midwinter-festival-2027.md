@@ -81,6 +81,8 @@ and new features:
 ## Decisions
 
 ### Parse the published PDF directly (2026-11-18)
+**Superseded (2026-12-15):** the organizer's spreadsheet is now available and
+is the source instead. See "Read the organizer's spreadsheet" below.
 **Decision:** a new `DanceScheduleParser` (working name `pdf-program-grid`,
 selected by `danceSchedule.format`) reads the PDF committed as the content
 set's `data/` file, at build time like every other parser.
@@ -495,6 +497,41 @@ so the level rule picked Thursday again: a near-empty day, and the Staff
 Schedule's "no featured staff" message. A weekday name is easier for an
 organizer to write than a date and can't be misread. Today still wins so
 that someone at the festival on Thursday sees Thursday.
+
+### Read the organizer's spreadsheet (2026-12-15)
+**Decision:** a 2026-12-13 revision of the schedule arrived as the
+organizer's own spreadsheet (`MWF Program 12.13.2026 Version.xlsx`, kept
+unmodified in `scratch/`). Its first sheet, "Master Schedule", has the same
+layout as the PDF, which was exported from it. A third parser,
+`xlsx-program-grid` (`dance-schedule-parsers/xlsxProgramGrid.ts`), reads it
+from `data/dance-schedule.xlsx`. It has no layout rules of its own: it lays
+the sheet out as the page geometry `parseProgramGridPdf` already reads (each
+cell a box, with a gridline on every edge except between two cells of one
+merge, and each cell's text inside it), so merged header cells still define
+the program groups, and merged blocks still span rows. Any other sheets
+(this revision adds per-person schedules for Pam & Jeff Johnson and Ted
+Lizotte) are ignored.
+**What changed in this revision:** six Advanced/Plus evening slots, all
+involving Ted Lizotte, Scott Zinser and Dean Black, and an early finish on
+two of them:
+- Friday 8:30: Hall C Ted Lizotte → Scott Zinser; Holiday Inn Dean Black →
+  Ted Lizotte.
+- Friday 9:30: Hall C Scott Zinser → Ted Lizotte; Holiday Inn Ted Lizotte →
+  Dean Black, "(Until 10)".
+- Saturday at the Holiday Inn: 7:30 Scott Zinser → Dean Black; 9:30 Dean
+  Black → Scott Zinser, "(until 10)".
+
+Everything else parses identically to the PDF
+(`xlsxProgramGrid.test.ts` checks this).
+**"(Until 10)" notes:** a parenthetical `(until H[:MM] [am/pm])` in any of an
+entry's cells now ends the session then, and is dropped from the name (both
+program-grid formats). AM/PM is optional and read as whichever falls inside
+the session; a time outside it fails the build.
+**The PDF:** moved to `dance-schedule-parsers/fixtures/` as the PDF parser's
+end-to-end test input (the identical original is still in `scratch/`).
+**Why:** the spreadsheet is the organizer's source of truth, so each future
+revision can be dropped in unchanged. Reusing the PDF layout rules means one
+set of rules for both, and the PDF comparison proves the reader is faithful.
 
 ### Phase slider removed (2026-12-14)
 **Decision:** the round-dance phase slider is gone. Rounds are never

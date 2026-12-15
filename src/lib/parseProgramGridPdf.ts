@@ -118,6 +118,10 @@ const PHASE_EVENT = /^(?:(.+?)\s+)?ph(?:ase)?\.?\s*([1-6])(?:\s*-\s*([1-6]))?$/i
 // "Ph 3-5" never matches.
 const IN_CELL_TIME = /\b(\d{1,2}:\d{2}\s*(?:[ap]\.?m\.?)?\s*-\s*\d{1,2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?)(?=\s|$)/i
 const HAS_MERIDIEM = /[ap]\.?m/i
+// An early finish noted after a name ("Dean Black (Until 10)"): the session ends
+// then instead of at its row's end. AM/PM is optional, read as whichever falls
+// inside the session.
+const UNTIL_NOTE = /\(\s*until\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?(?:m\.?)?\s*\)/i
 const TITLE_DATES = /^([A-Za-z]+)\.?\s+(\d{1,2}(?:\s*,\s*\d{1,2})*)\s*,?\s+(\d{4})$/
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -267,6 +271,19 @@ function resolveInCellTime(raw: string, date: Date, near: Date): { startTime: Da
   }
   const distance = (time: { startTime: Date }) => Math.abs(time.startTime.getTime() - near.getTime())
   return distance(shifted) < distance(parsed) ? shifted : parsed
+}
+
+// The end time an "(until ...)" note names: on the session's date, strictly
+// after it starts and no later than it would otherwise end. Undefined if no
+// reading fits.
+function resolveUntil(note: RegExpExecArray, date: Date, startTime: Date, endTime: Date): Date | undefined {
+  const hour = Number(note[1]) % 12
+  const minute = Number(note[2] ?? 0)
+  const meridiem = note[3]?.toLowerCase()
+  const hours = meridiem === 'a' ? [hour] : meridiem === 'p' ? [hour + 12] : [hour, hour + 12]
+  return hours
+    .map((h) => new Date(date.getTime() + (h * 60 + minute) * 60 * 1000))
+    .find((time) => time > startTime && time <= endTime)
 }
 
 /**
@@ -471,8 +488,8 @@ export function parseProgramGridPdf(
       const source = `${rows[firstRow]!.label}, ${program.name} (${program.room})`
       const timedRows = rows.slice(firstRow, lastRow + 1).filter((row) => row.time)
       let eventText = textOf('event')
-      const callerText = textOf('caller')
-      const cuerText = textOf('cuer')
+      let callerText = textOf('caller')
+      let cuerText = textOf('cuer')
 
       if (normalizeHeader(eventText) === CLOSED_EVENT && callerText === '' && cuerText === '') {
         continue
@@ -503,6 +520,22 @@ export function parseProgramGridPdf(
         const strip = (text: string) => text.replace(timeMatch[0], ' ').replace(/\s+/g, ' ').trim()
         if (eventText) eventText = strip(eventText)
         else descriptionText = strip(descriptionText)
+      }
+
+      // An "(until ...)" note in any of the entry's cells ends it early.
+      const untilNote = UNTIL_NOTE.exec(`${eventText} ${callerText} ${cuerText}`)
+      if (untilNote) {
+        const until = resolveUntil(untilNote, date, startTime, endTime)
+        if (!until) {
+          errors.push(`${source}: ${JSON.stringify(untilNote[0])} isn't a time within the session`)
+          continue
+        }
+        endTime = until
+        const strip = (text: string) => text.replace(UNTIL_NOTE, ' ').replace(/\s+/g, ' ').trim()
+        eventText = strip(eventText)
+        callerText = strip(callerText)
+        cuerText = strip(cuerText)
+        descriptionText = strip(descriptionText)
       }
 
       const base = {

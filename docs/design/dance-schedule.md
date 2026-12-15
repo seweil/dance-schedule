@@ -1717,6 +1717,12 @@ the grids, the debug dump) knows which format a set was authored in.
   added `parse()`'s `configFile` argument (for its own `programStaff`
   setting) and the cuer/round-dance/clogging data-model fields. Mapping and
   layout rules: `docs/design/midwinter-festival-2027.md`.
+- **Third format (2026-12-15): `xlsx-program-grid`**, the same layout read
+  from the organizer's spreadsheet. It doesn't duplicate any layout rules: it
+  turns the sheet's cells and merges into the page geometry the PDF reader
+  produces, then runs the same `parseProgramGridPdf`. See
+  `docs/design/midwinter-festival-2027.md`'s "Read the organizer's
+  spreadsheet".
 
 ### Current-time line: wall-clock "now," interpolated per segment, as a grid-row overlay
 

@@ -205,9 +205,9 @@ export function loadDanceScheduleFormat(configFile: string): string | undefined 
   return value.trim()
 }
 
-// `danceSchedule.programStaff` — staff to credit on a pdf-program-grid session
-// whose own cell names nobody, keyed by program header, e.g.
-// `{ Clogging: [Trevor DeWitt] }` for an instructor the PDF never names (see
+// `danceSchedule.programStaff` — staff to credit on a program-grid session (pdf-
+// or xlsx-program-grid) whose own cell names nobody, keyed by program header, e.g.
+// `{ Clogging: [Trevor DeWitt] }` for an instructor the schedule never names (see
 // docs/design/midwinter-festival-2027.md). Build-time only, like `format`.
 export function loadDanceScheduleProgramStaff(configFile: string): Record<string, string[]> {
   const danceSchedule = readDanceScheduleSection(configFile)
@@ -228,7 +228,8 @@ export function loadDanceScheduleProgramStaff(configFile: string): Record<string
 }
 
 // `danceSchedule.staffAliases` — one person printed under more than one name in a
-// pdf-program-grid PDF, each other spelling mapped to the one to show, e.g.
+// program-grid schedule (pdf- or xlsx-program-grid), each other spelling mapped to
+// the one to show, e.g.
 // `{ Mike Kious: Michael Kious }`. Build-time only, like `format`.
 export function loadDanceScheduleStaffAliases(configFile: string): Record<string, string> {
   const danceSchedule = readDanceScheduleSection(configFile)

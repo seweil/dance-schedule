@@ -146,7 +146,11 @@ dance-schedule-parsers/   # pluggable dance-schedule input formats (Node-side, b
                           # roomGrid.ts (the original xlsx grid), pdfProgramGrid.ts
                           # (a one-page PDF with programs as column groups — reads
                           # gridlines + text via pdfjs-dist, pinned exactly; layout
-                          # rules in src/lib/parseProgramGridPdf.ts), index.ts (registry
+                          # rules in src/lib/parseProgramGridPdf.ts), xlsxProgramGrid.ts
+                          # (the same layout from the organizer's xlsx — its cells and
+                          # merges become PDF-style gridlines, then the same layout
+                          # rules; MidWinter2027's current source), fixtures/ (a
+                          # retired real source kept as a parser's test input), index.ts (registry
                           # + loadDanceScheduleData, the one loader every build path
                           # uses). See docs/design/dance-schedule.md "Pluggable parsers";
                           # docs/adding-a-dance-schedule-parser.md is the step-by-step

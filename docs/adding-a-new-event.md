@@ -240,7 +240,16 @@ dance schedule is written in:
   MS Extended, whatever column it's printed in. Anyone a program's cells never
   name can be credited with `programStaff`. A person printed under two names
   can be merged into one with `staffAliases`. Both are shown in the example
-  below. The full rules are in `docs/design/midwinter-festival-2027.md`.
+  below. A note like `Dean Black (Until 10)` after a name ends that session
+  early, at 10:00 instead of its row's end. The full rules are in
+  `docs/design/midwinter-festival-2027.md`.
+- **`xlsx-program-grid`**: the same layout as `pdf-program-grid`, read from
+  the organizer's own spreadsheet, `data/dance-schedule.xlsx`, instead of its
+  PDF export. Only the first sheet is read; any other sheets (per-person
+  schedules, notes) are ignored. Merged cells work just as they do in the PDF.
+  Prefer this over the PDF whenever the organizer can send the spreadsheet:
+  each new version can simply replace the old one. `programStaff` and
+  `staffAliases` work the same way.
 
 ```yaml
 danceSchedule:

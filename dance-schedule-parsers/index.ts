@@ -5,12 +5,13 @@ import { loadDanceScheduleFormat } from '../vite-plugin-content-config'
 import { pdfProgramGridParser } from './pdfProgramGrid'
 import { roomGridParser } from './roomGrid'
 import type { DanceScheduleParser } from './types'
+import { xlsxProgramGridParser } from './xlsxProgramGrid'
 
 export type { DanceScheduleParser, DanceScheduleParseResult } from './types'
 
 // Every available input format, keyed by its `danceSchedule.format` value.
 export const DANCE_SCHEDULE_PARSERS: ReadonlyMap<string, DanceScheduleParser> = new Map(
-  [roomGridParser, pdfProgramGridParser].map((parser) => [parser.format, parser]),
+  [roomGridParser, pdfProgramGridParser, xlsxProgramGridParser].map((parser) => [parser.format, parser]),
 )
 
 // Used when a content set's config.yaml doesn't set danceSchedule.format —

@@ -388,6 +388,29 @@ describe('parseProgramGridPdf', () => {
     ])
   })
 
+  it('ends a session early at an "(until ...)" note, dropping it from the name', () => {
+    const lateDance = (caller: string) => ({
+      programs: [PLUS],
+      rows: [{ day: 'Friday', time: '9:30-10:30 PM' }],
+      cells: [
+        { program: PLUS.name, column: 'Event', row: 0, text: 'Advanced' },
+        { program: PLUS.name, column: 'Caller', row: 0, text: caller },
+      ],
+    })
+    expect(only(lateDance('Dean Black (Until 10)'))).toMatchObject({
+      callers: ['Dean Black'],
+      startTime: '2027-01-29T21:30:00.000Z',
+      endTime: '2027-01-29T22:00:00.000Z',
+    })
+    expect(only(lateDance('Scott Zinser (until 10:15 pm)'))).toMatchObject({
+      callers: ['Scott Zinser'],
+      endTime: '2027-01-29T22:15:00.000Z',
+    })
+
+    const { errors } = parse(lateDance('Dean Black (until 9)'))
+    expect(errors).toEqual([expect.stringContaining('"(until 9)" isn\'t a time within the session')])
+  })
+
   it('skips Closed slots and end-of-day marker rows', () => {
     const { sessions, errors } = parse({
       programs: [ROUNDS],
