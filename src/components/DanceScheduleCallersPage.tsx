@@ -26,12 +26,12 @@ const sessions = buildDanceSchedule(danceSessionsData)
 
 const featuredStaff = contentConfig.danceSchedule?.featuredStaff
 
-// A screen held upright — where the filters wrap so a slider sits on a line below
-// the date and "Show more staff" (DanceScheduleFilters.module.css). On a phone
-// both sliders do; on a tablet (an iPad at 768px) the phase slider still does, so
-// this is any portrait screen, not phone width alone (which left the panel
-// opening below the phase slider on a tablet). Not PORTRAIT_PHONE_QUERY, which
-// also requires a touch screen — this is about layout.
+// A screen held upright — where the filters can wrap so the level slider sits on a
+// line below the date and "Show more staff" (DanceScheduleFilters.module.css).
+// Any portrait screen, not phone width alone: a tablet (an iPad at 768px) wrapped
+// too while the round-dance phase slider existed, and floating the panel under
+// its button is right whether or not anything wraps. Not PORTRAIT_PHONE_QUERY,
+// which also requires a touch screen — this is about layout.
 const PORTRAIT_LAYOUT_QUERY = '(orientation: portrait)'
 
 // The caller-columns counterpart of DanceSchedulePage/DanceScheduleLevelsPage — same
@@ -54,7 +54,6 @@ export function DanceScheduleCallersPage() {
     setLevelRange,
     minPresentLevelIndex,
     maxPresentLevelIndex,
-    phaseSlider,
     showAllLevels,
     showGca,
     setShowGca,
@@ -149,7 +148,6 @@ export function DanceScheduleCallersPage() {
         onLevelRangeChange={setLevelRange}
         minPresentLevelIndex={minPresentLevelIndex}
         maxPresentLevelIndex={maxPresentLevelIndex}
-        phases={phaseSlider}
         showGca={showGca}
         onShowGcaChange={setShowGca}
         hasGcaOnSelectedDate={hasGcaOnSelectedDate}

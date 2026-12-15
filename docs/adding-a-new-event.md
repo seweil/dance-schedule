@@ -234,7 +234,8 @@ dance schedule is written in:
   per Day + Times. Use the organizer's PDF exactly as published; don't edit
   it. Co-callers are separated by `/`. A Round Dance event like `Ph 3-5`
   sets its phases. A teach is for the dancers one phase below it, so
-  `Teach Ph 4` is filtered as phase 3. Likewise an intro to a square-dance
+  `Teach Ph 4` is shown under phase 3. Round dancing isn't filtered by the
+  level slider: every round session is always shown. Likewise an intro to a square-dance
   level is for the level below it, so `Intro to Plus` is filtered as MS and
   MS Extended, whatever column it's printed in. Anyone a program's cells never
   name can be credited with `programStaff`. A person printed under two names

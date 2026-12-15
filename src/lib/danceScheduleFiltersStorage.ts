@@ -6,8 +6,8 @@ export interface StoredDanceScheduleFilters {
   selectedDateISO?: string
   minLevelIndex?: number
   maxLevelIndex?: number
-  minPhaseIndex?: number
-  maxPhaseIndex?: number
+  // minPhaseIndex/maxPhaseIndex, saved while the phase slider existed, may still
+  // be in a returning visitor's storage — ignored, and dropped on the next save.
   showGca?: boolean
 }
 
@@ -58,15 +58,6 @@ export function resolveStoredLevelRange(
 ): { minLevelIndex: number; maxLevelIndex: number } {
   const { min, max } = resolveStoredRange(stored.minLevelIndex, stored.maxLevelIndex, slotCount)
   return { minLevelIndex: min, maxLevelIndex: max }
-}
-
-// The phase slider's counterpart, against the fixed phase scale (phaseOrder.ts).
-export function resolveStoredPhaseRange(
-  stored: StoredDanceScheduleFilters,
-  phaseCount: number,
-): { minPhaseIndex: number; maxPhaseIndex: number } {
-  const { min, max } = resolveStoredRange(stored.minPhaseIndex, stored.maxPhaseIndex, phaseCount)
-  return { minPhaseIndex: min, maxPhaseIndex: max }
 }
 
 export function resolveStoredShowGca(stored: StoredDanceScheduleFilters): boolean {

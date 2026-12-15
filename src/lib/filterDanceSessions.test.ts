@@ -79,17 +79,14 @@ describe('filterDanceSessions', () => {
     expect(result.map((s) => (s.kind === 'structured' ? s.eventType : null))).toEqual(['Match'])
   })
 
-  it('filters round sessions by the phase range and square sessions by the level range only', () => {
+  it('never filters round sessions out, whatever their phase', () => {
     const date = new Date('2026-07-02T00:00:00.000Z')
-    const plus = makeSession({ levels: ['Plus'], eventType: 'Plus' })
+    const plusIndex = BASE_SLOTS.findIndex((slot) => slot.label === 'Plus')
+    const ms = makeSession({ levels: ['MS'], eventType: 'MS' })
     const phase2 = makeSession({ levels: [], danceForm: 'round', phases: [2], eventType: 'Ph2' })
-    const phase5 = makeSession({ levels: [], danceForm: 'round', phases: [5], eventType: 'Ph5' })
     const noPhase = makeSession({ levels: [], danceForm: 'round', eventType: 'NoPhase' })
-    const result = filterDanceSessions([plus, phase2, phase5, noPhase], date, ...FULL_RANGE, BASE_SLOTS, {
-      minPhaseIndex: 3,
-      maxPhaseIndex: 5,
-    })
-    expect(result.map((s) => (s.kind === 'structured' ? s.eventType : null))).toEqual(['Plus', 'Ph5', 'NoPhase'])
+    const result = filterDanceSessions([ms, phase2, noPhase], date, plusIndex, plusIndex, BASE_SLOTS)
+    expect(result.map((s) => (s.kind === 'structured' ? s.eventType : null))).toEqual(['Ph2', 'NoPhase'])
   })
 
   it('returns an empty array when nothing matches the date', () => {

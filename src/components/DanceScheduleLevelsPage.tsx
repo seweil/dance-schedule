@@ -31,7 +31,6 @@ export function DanceScheduleLevelsPage() {
     setLevelRange,
     minPresentLevelIndex,
     maxPresentLevelIndex,
-    phaseSlider,
     showAllLevels,
     showGca,
     setShowGca,
@@ -45,20 +44,9 @@ export function DanceScheduleLevelsPage() {
     contentConfig.danceSchedule?.defaultDay,
   )
 
-  // Phase columns only on a day with phased round dancing — the same days the
-  // phase slider shows.
-  const minPhaseIndex = phaseSlider?.minPhaseIndex
-  const maxPhaseIndex = phaseSlider?.maxPhaseIndex
   const layout = useMemo(
-    () =>
-      computeDanceScheduleLevelLayout(
-        visibleSessions,
-        slots,
-        minLevelIndex,
-        maxLevelIndex,
-        minPhaseIndex === undefined || maxPhaseIndex === undefined ? undefined : { minPhaseIndex, maxPhaseIndex },
-      ),
-    [visibleSessions, slots, minLevelIndex, maxLevelIndex, minPhaseIndex, maxPhaseIndex],
+    () => computeDanceScheduleLevelLayout(visibleSessions, slots, minLevelIndex, maxLevelIndex),
+    [visibleSessions, slots, minLevelIndex, maxLevelIndex],
   )
 
   return (
@@ -75,7 +63,6 @@ export function DanceScheduleLevelsPage() {
         onLevelRangeChange={setLevelRange}
         minPresentLevelIndex={minPresentLevelIndex}
         maxPresentLevelIndex={maxPresentLevelIndex}
-        phases={phaseSlider}
         showGca={showGca}
         onShowGcaChange={setShowGca}
         hasGcaOnSelectedDate={hasGcaOnSelectedDate}

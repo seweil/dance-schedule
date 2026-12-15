@@ -72,10 +72,6 @@ export interface DanceScheduleFiltersProps {
   // (levelOrder.ts) and useDanceScheduleFilters, which computes these.
   minPresentLevelIndex: number
   maxPresentLevelIndex: number
-  // The round-dance phase slider (phaseOrder.ts) — same shape as the level props
-  // above. Omitted entirely unless `phases` is passed, i.e. on a day with phased
-  // round dancing (useDanceScheduleFilters's hasPhasesOnSelectedDate).
-  phases?: PhaseSliderProps
   showGca: boolean
   onShowGcaChange: (showGca: boolean) => void
   // Omits the "Show GCA callers" checkbox entirely when the selected date has no GCA
@@ -83,23 +79,14 @@ export interface DanceScheduleFiltersProps {
   hasGcaOnSelectedDate: boolean
   // One more control placed in the filter row itself (the Staff Schedule's "Show
   // more staff" button), rather than on a line of its own below it: right after
-  // the date, except on a short landscape phone, where it starts the phase
-  // slider's line instead — see .extraRow in the CSS module.
+  // the date — see .extraControl in the CSS module.
   extraControl?: ReactNode
 }
 
-export interface PhaseSliderProps {
-  labels: readonly string[]
-  minPhaseIndex: number
-  maxPhaseIndex: number
-  onPhaseRangeChange: (minPhaseIndex: number, maxPhaseIndex: number) => void
-  minPresentPhaseIndex: number
-  maxPresentPhaseIndex: number
-}
-
-// One dual-thumb range slider with a labeled tick per stop — the level slider, and
-// the round-dance phase slider at an event that has one. `noun` names the thumbs
-// for screen readers ("Minimum level", "Minimum phase"). `onInteract` fires on any
+// One dual-thumb range slider with a labeled tick per stop — the level slider.
+// Kept generic (labels in, index range out) from when a round-dance phase slider
+// shared it; see docs/design/midwinter-festival-2027.md's "Phase slider removed".
+// `noun` names the thumbs for screen readers ("Minimum level"). `onInteract` fires on any
 // real use (a tick tap or a thumb drag) — the level slider's onboarding hint
 // dismisses itself through it. `hint` is rendered inside the field, after the
 // slider, so the hint's ring and balloon anchor to it.
@@ -325,8 +312,7 @@ function RangeSliderField({
 
 // Date combo-box, GCA-visibility checkbox, and dual-thumb skill-level slider for
 // DanceSchedulePage — purely presentational, all state owned by useDanceScheduleFilters.
-// Rendered in that order (Date, GCA, Levels, then Phases at an event with phased
-// round dancing); Date and GCA are grouped in their own row so they stay paired even
+// Rendered in that order (Date, GCA, Levels); Date and GCA are grouped in their own row so they stay paired even
 // when the wider slider fields wrap below on mobile.
 // `slots` (from getLevelSlots, via the combineA1A2 feature flag) determines the
 // slider's tick count/labels — not hardcoded to LEVEL_ORDER, so a combined A1/A2
@@ -342,7 +328,6 @@ export function DanceScheduleFilters({
   onLevelRangeChange,
   minPresentLevelIndex,
   maxPresentLevelIndex,
-  phases,
   showGca,
   onShowGcaChange,
   hasGcaOnSelectedDate,
@@ -460,26 +445,7 @@ export function DanceScheduleFilters({
         }
       />
 
-      {/* The extra control and the phase slider, grouped only so that a short
-          landscape phone can give them a line of their own (.extraRow); everywhere
-          else the group is display: contents, so each is an ordinary .filters item
-          and the extra control sits right after the date (.extraControl's order). */}
-      <div className={extraControl && phases ? styles.extraRow : styles.contents}>
-        {extraControl && <div className={styles.extraControl}>{extraControl}</div>}
-        {phases && (
-          <RangeSliderField
-            labels={phases.labels}
-            minIndex={phases.minPhaseIndex}
-            maxIndex={phases.maxPhaseIndex}
-            onRangeChange={phases.onPhaseRangeChange}
-            minPresentIndex={phases.minPresentPhaseIndex}
-            maxPresentIndex={phases.maxPresentPhaseIndex}
-            noun="phase"
-            shortenA1A2Tick={false}
-            supportsHover={supportsHover}
-          />
-        )}
-      </div>
+      {extraControl && <div className={styles.extraControl}>{extraControl}</div>}
     </div>
   )
 }

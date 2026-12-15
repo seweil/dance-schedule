@@ -66,8 +66,9 @@ and new features:
 - [x] Page UI: cuer line on cards, second (phase) slider and phase columns,
       featured-only staff view, Challenge grouped with Advanced, MSX label
       "MS Ext", round/clogging card colors — see "Page UI as built"
-- [ ] Hands-on testing of the two sliders and phase columns, especially on
-      a phone — flagged by the user, see the level-columns decision
+- [x] Hands-on testing of the two sliders and phase columns, especially on
+      a phone — flagged by the user, see the level-columns decision;
+      led to "Phase slider removed (2026-12-14)"
 - [x] Data questions found while parsing — see "Answers to the data
       questions" and "Teaches and intros are for the level below"
 - [x] Content pages (Callers & Cuers, Information,
@@ -162,6 +163,8 @@ between. Code `MSX`, label "MS Ext" (see "Names" below). The `Relaxed` →
 `MS` mapping is an assumption to confirm.
 
 ### Round-dance phases get their own second slider (2026-11-18)
+**Reversed (2026-12-14):** the slider was removed; phases are kept for
+display only. See "Phase slider removed" below.
 **Decision:** round-dance sessions carry a phase range (phases 1–6,
 parsed from `Ph 3-5`, `Teach Ph 4`, ...), a separate field from square
 `levels`, filtered by a **second** range slider alongside the existing
@@ -222,6 +225,8 @@ unattributed block reads as incomplete. Key shape TBD; it should be the
 same featured-staff config as above where possible, not a second list.
 
 ### Level-columns view gets phase columns; a session shows if it matches either slider (2026-11-18)
+**Partly reversed (2026-12-14):** the phase columns stay, but there's no
+phase slider to match any more. See "Phase slider removed" below.
 **Decision:** the level-columns view gets round-dance phase columns
 alongside the square-dance level columns, and both sliders appear there
 too. A session is visible if it falls in **either** range.
@@ -264,7 +269,7 @@ data, raw schedule table and markdown dump keep the full names.
   the cuers in the caller's place instead, with no "Cuer:" line
   (`formatSessionCallers`/`formatSessionCuers`). A card that names nobody
   drops the dangling " - " after its event type.
-- **Phase slider.** `phaseOrder.ts` is the phase scale's counterpart of
+- **Phase slider** (removed 2026-12-14, see "Phase slider removed"). `phaseOrder.ts` is the phase scale's counterpart of
   `levelOrder.ts`. The slider is the level slider's own component
   (`RangeSliderField` in `DanceScheduleFilters.tsx`), shown only on a day
   with phased round dancing, trimmed to that day's phases. Its range is
@@ -491,10 +496,43 @@ Schedule's "no featured staff" message. A weekday name is easier for an
 organizer to write than a date and can't be misread. Today still wins so
 that someone at the festival on Thursday sees Thursday.
 
+### Phase slider removed (2026-12-14)
+**Decision:** the round-dance phase slider is gone. Rounds are never
+filtered: every round session shows whatever the level slider is set to, as
+clogging always has. What stays is everything about phases except
+filtering: parsing them from the PDF, the "Ph n" labels on cards, the
+level-columns view's phase columns (now one per phase with something in it
+that day, no longer limited by a slider range), and phases in the raw-data
+dump. Reverses the slider half of "Round-dance phases get their own second
+slider" and "Level-columns view gets phase columns; a session shows if it
+matches either slider" above, and the "Phase slider" bullet of "Page UI as
+built".
+**Why:** user feedback: the level filter isn't needed for rounds. Removed
+rather than left behind a config flag (direct product decision): no
+event needs it, and a switched-off slider would still need its own tests
+and would drift out of step with the level slider's tuned layout.
+**What was removed:** the `phases` prop and second `RangeSliderField` in
+`DanceScheduleFilters.tsx` (and the `.extraRow` CSS that put "Show more
+staff" on the phase slider's line on a short landscape phone); the phase
+range state, its per-day trimming, persistence (`minPhaseIndex`/
+`maxPhaseIndex` in `danceScheduleFiltersStorage.ts`) and "Show all levels"
+reset in `useDanceScheduleFilters.ts`; the `dance_schedule_phase_range`
+RUM event; `filterDanceSessions`'s phase-range argument (with
+`isSessionInPhaseRange`, `usesPhases` and `getPresentPhaseIndexRange` in
+`phaseOrder.ts`); and `computeDanceScheduleLevelLayout`'s `phaseRange`
+argument. A phase range already in a visitor's localStorage is ignored and
+dropped on the next save. `RangeSliderField` itself is still generic
+(labels in, index range out), so a second slider needs no changes to it.
+**To bring it back:** revert the commit "Remove the round-dance phase
+slider" (`git log --grep 'Remove the round-dance phase slider'`), which
+restores all of the above with its unit and e2e tests. The slider was
+first added in 7ee1a5e.
+
 ## Open questions
 
-- Two sliders and either-range matching — revisit after hands-on testing
-  (see the level-columns decision above).
+- ~~Two sliders and either-range matching — revisit after hands-on testing
+  (see the level-columns decision above).~~ Settled by removing the phase
+  slider (2026-12-14).
 - `pdfjs-dist` would be a new build-time dependency; confirm it stays out
   of the client bundle (it's only imported from `dance-schedule-parsers/`,
   Node-side).

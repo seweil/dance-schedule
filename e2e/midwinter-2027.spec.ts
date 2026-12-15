@@ -2,7 +2,7 @@ import { test, expect, devices, type Page } from '@playwright/test'
 import { formatLevel } from '../src/lib/levelCodes'
 
 // The MidWinter2027-only features against that set's real build: round-dance
-// phases (second slider, phase columns), cuers on cards, MSX, Challenge in the
+// phases (phase columns; no phase slider, since removed), cuers on cards, MSX, Challenge in the
 // Advanced slot, and the featured-staff-only Caller Schedule. Unlike the other
 // specs, this asserts against a real event's data (content/MidWinter2027, parsed
 // from the organizer's published PDF) rather than the automated-testing fixture,
@@ -31,7 +31,9 @@ test('opens on Friday, past the one-session Thursday, which names its one level 
   await page.goto(`${SET}/dance-schedule`)
   await expect(page.getByLabel('Date')).toHaveValue('2027-01-29T00:00:00.000Z')
   await expect(page.getByRole('slider', { name: 'Minimum level' })).toBeVisible()
-  await expect(page.getByRole('slider', { name: 'Minimum phase' })).toBeVisible()
+  // Round dancing has no slider of its own (docs/design/midwinter-festival-2027.md's
+  // "Phase slider removed").
+  await expect(page.getByRole('slider', { name: 'Minimum phase' })).toHaveCount(0)
 
   await page.getByLabel('Date').selectOption({ index: 0 })
   await expect(page.getByText(`Only ${MSX} this day`)).toBeVisible()
@@ -48,12 +50,9 @@ test('the level slider shows MSX by its display label and folds Challenge into t
   await expect(page.getByRole('button', { name: 'C1', exact: true })).toHaveCount(0)
 })
 
-test('the Dance Schedule gets a phase slider and phase columns, with each teach under the phase below it', async ({
-  page,
-}) => {
+test('the Dance Schedule gets phase columns, with each teach under the phase below it', async ({ page }) => {
   await page.goto(`${SET}/dance-schedule`)
   await selectSaturday(page)
-  await expect(page.getByRole('slider', { name: 'Minimum phase' })).toBeVisible()
   // Saturday's teaches: Ph 2 (for phase 1) and Ph 5 (for phase 4).
   await expect(columnHeaders(page).filter({ hasText: /^Ph 1$/ })).toBeVisible()
   await expect(columnHeaders(page).filter({ hasText: /^Ph 4$/ })).toBeVisible()
@@ -61,21 +60,8 @@ test('the Dance Schedule gets a phase slider and phase columns, with each teach 
   await expect(columnHeaders(page).filter({ hasText: /^Ph 2$/ })).toHaveCount(0)
   // A dark divider before the first phase column, and another before Other.
   await expect(page.locator('[class*="headerColumnDivider"]')).toHaveCount(2)
-  await expect(page.getByText('Teach Ph 5 -')).toBeVisible()
-
-  // Stepping the max thumb all the way down pins the range to phase 1 alone. Not
-  // Home: Radix's Home always moves the FIRST thumb to the minimum, whichever
-  // thumb has focus, so on the max thumb it's a no-op here.
-  const maxThumb = page.getByRole('slider', { name: 'Maximum phase' })
-  await maxThumb.focus()
-  for (let i = 0; i < 5; i++) {
-    await page.keyboard.press('ArrowLeft')
-  }
-  await expect(maxThumb).toHaveAttribute('aria-valuenow', '0')
   await expect(page.getByText('Teach Ph 2 -')).toBeVisible()
-  await expect(page.getByText('Teach Ph 5 -')).toHaveCount(0)
-  // Square dancing is untouched by the phase slider.
-  await expect(page.getByText('Challenge -')).toBeVisible()
+  await expect(page.getByText('Teach Ph 5 -')).toBeVisible()
 })
 
 // A name line marked with the □ (caller) or ○ (cuer) glyph.
@@ -269,9 +255,7 @@ test("an organizer's email link carries no app diagnostics; the app's own help l
 test.describe('tablet held upright', () => {
   test.use({ viewport: { width: 768, height: 1024 } })
 
-  test('"Show more staff" opens directly under its button, over the phase slider that wraps below it', async ({
-    page,
-  }) => {
+  test('"Show more staff" opens directly under its button', async ({ page }) => {
     await page.goto(`${SET}/caller-schedule`)
     await selectSaturday(page)
     const button = page.getByRole('button', { name: /Show more staff/ })
@@ -281,14 +265,9 @@ test.describe('tablet held upright', () => {
       .getByRole('group', { name: 'Callers' })
       .locator('..')
       .boundingBox())!
-    const phaseSliderBox = (await page
-      .getByRole('slider', { name: 'Minimum phase' })
-      .boundingBox())!
-    // The phase slider wraps below the button at this width; the panel opens
-    // between them, covering it, rather than below it.
-    expect(phaseSliderBox.y).toBeGreaterThan(buttonBox.y + buttonBox.height)
-    expect(panelBox.y).toBeLessThan(phaseSliderBox.y)
-    expect(panelBox.y - (buttonBox.y + buttonBox.height)).toBeLessThan(16)
+    const panelGap = panelBox.y - (buttonBox.y + buttonBox.height)
+    expect(panelGap).toBeGreaterThanOrEqual(0)
+    expect(panelGap).toBeLessThan(16)
   })
 })
 
@@ -333,12 +312,6 @@ test('the venue map still loads offline after the SW takes control', async ({ pa
     .poll(() => map.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0)
   await context.setOffline(false)
-})
-
-test('the phase slider is absent at an event with no round dancing', async ({ page }) => {
-  await page.goto('/automated-testing/dance-schedule')
-  await expect(page.getByRole('slider', { name: 'Minimum level' })).toBeVisible()
-  await expect(page.getByRole('slider', { name: 'Minimum phase' })).toHaveCount(0)
 })
 
 test("Dining's category list jumps to each category", async ({ page }) => {

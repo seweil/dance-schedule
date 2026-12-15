@@ -24,7 +24,6 @@ export function DanceSchedulePage() {
     setLevelRange,
     minPresentLevelIndex,
     maxPresentLevelIndex,
-    phaseSlider,
     showAllLevels,
     showGca,
     setShowGca,
@@ -60,7 +59,6 @@ export function DanceSchedulePage() {
         onLevelRangeChange={setLevelRange}
         minPresentLevelIndex={minPresentLevelIndex}
         maxPresentLevelIndex={maxPresentLevelIndex}
-        phases={phaseSlider}
         showGca={showGca}
         onShowGcaChange={setShowGca}
         hasGcaOnSelectedDate={hasGcaOnSelectedDate}

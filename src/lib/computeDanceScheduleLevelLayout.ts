@@ -1,6 +1,5 @@
 import { assignLanesPerSlot } from './assignLanes'
 import { computeDanceScheduleTimeAxis, isContiguous, type TimeMark } from './computeDanceScheduleTimeAxis'
-import type { PhaseIndexRange } from './filterDanceSessions'
 import { isOrderedLevel, type LevelSlot } from './levelOrder'
 import { PHASE_LABELS } from './phaseOrder'
 import type { DanceSession } from '../types/danceSchedule'
@@ -101,21 +100,17 @@ function floatingRoomSessions(visibleSessions: DanceSession[], shownPhases: read
   return floating
 }
 
-// The phase columns actually shown: each 0-based phase index within the phase
-// slider's range that at least one visible session is in, ascending. A phase with
-// nothing in it gets no column at all — a day's teaches sit under the phase BELOW
-// the one taught ("Teach Ph 2" under Ph 1), so a range with a gap in it is common
+// The phase columns actually shown: each 0-based phase index that at least one
+// visible session is in, ascending — none on a day with no phased round dancing.
+// A phase with nothing in it gets no column at all — a day's teaches sit under the
+// phase BELOW the one taught ("Teach Ph 2" under Ph 1), so a gap is common
 // (MidWinter2027's Saturday has no Ph 2).
-function shownPhaseIndices(visibleSessions: DanceSession[], phaseRange: PhaseIndexRange | undefined): number[] {
-  if (!phaseRange) {
-    return []
-  }
+function shownPhaseIndices(visibleSessions: DanceSession[]): number[] {
   const shown = new Set<number>()
   for (const session of visibleSessions) {
     if (session.kind !== 'structured') continue
     for (const phase of session.phases ?? []) {
-      const index = phase - 1
-      if (index >= phaseRange.minPhaseIndex && index <= phaseRange.maxPhaseIndex) shown.add(index)
+      shown.add(phase - 1)
     }
   }
   return [...shown].sort((a, b) => a - b)
@@ -410,9 +405,8 @@ function mergeIntoPlacements(
  * silently overlapping — see assignLanesPerSlot in assignLanes.ts (shared with
  * computeDanceScheduleCallerLayout.ts).
  *
- * `phaseRange`, passed only on a day with phased round dancing, adds one column per
- * phase in the phase slider's range ("Ph 3", "Ph 4", ...) that has something in it
- * (shownPhaseIndices — an empty phase is omitted, like an empty level), between
+ * A day with phased round dancing gets one column per phase ("Ph 3", "Ph 4", ...)
+ * that has something in it (shownPhaseIndices — an empty phase is omitted, like an empty level), between
  * the level columns and "Other", so round dancers get the same view square dancers do — see
  * docs/design/midwinter-festival-2027.md's "Level-columns view gets phase
  * columns". A round session with no stated phase goes to "Other".
@@ -422,7 +416,6 @@ export function computeDanceScheduleLevelLayout(
   slots: readonly LevelSlot[],
   minLevelIndex: number,
   maxLevelIndex: number,
-  phaseRange?: PhaseIndexRange,
 ): DanceScheduleLevelLayout {
   const timeAxis = computeDanceScheduleTimeAxis(visibleSessions)
   if (!timeAxis) {
@@ -430,7 +423,7 @@ export function computeDanceScheduleLevelLayout(
   }
   const { rowStartFor, rowSpanFor } = timeAxis
 
-  const shownPhases = shownPhaseIndices(visibleSessions, phaseRange)
+  const shownPhases = shownPhaseIndices(visibleSessions)
   const shownLevels = shownLevelIndices(visibleSessions, slots, minLevelIndex, maxLevelIndex, shownPhases)
   const orderedSlots = shownLevels.map((index) => slots[index]!)
   const phaseSlots: LevelSlot[] = shownPhases.map((index) => ({ label: PHASE_LABELS[index]!, levels: [] }))

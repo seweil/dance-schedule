@@ -62,8 +62,8 @@ export function StaffPickerToggle({
 }
 
 // `overlay` (any screen held upright): instead of opening inline below the filters —
-// where the level and phase sliders would sit between it and its button — the
-// panel floats directly under the button, covering the sliders. It's rendered
+// where the level slider would sit between it and its button — the panel floats
+// directly under the button, covering the slider. It's rendered
 // next to the button for that (DanceScheduleCallersPage.tsx) and positioned
 // against the whole filter row (.overlay).
 export function StaffPickerPanel({

@@ -61,10 +61,7 @@ describe('computeDanceScheduleLevelLayout', () => {
     })
     const sessions = [square, round, clogging]
     const msIndex = SLOTS.findIndex((slot) => slot.label === 'MS')
-    const layout = computeDanceScheduleLevelLayout(sessions, SLOTS, msIndex, msIndex + 1, {
-      minPhaseIndex: 2,
-      maxPhaseIndex: 3,
-    })
+    const layout = computeDanceScheduleLevelLayout(sessions, SLOTS, msIndex, msIndex + 1)
     // [MS] | [Ph 3, Ph 4] | [Other] — the empty level after MS gets no column.
     expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['MS', 'Ph 3', 'Ph 4', 'Other'])
     expect(layout.groupStartColumns).toEqual([1, 3])
@@ -578,15 +575,12 @@ describe('computeDanceScheduleLevelLayout', () => {
     const round = (phases: number[], start = '2026-07-02T13:00:00.000Z', end = '2026-07-02T14:00:00.000Z') =>
       makeSession(start, end, 'Room 3/4', { levels: [], danceForm: 'round', phases, callers: [] } as Partial<DanceSession>)
 
-    it('adds one column per occupied phase in range after the level columns, and spans a contiguous phase range', () => {
+    it('adds one column per occupied phase after the level columns, and spans a contiguous phase range', () => {
       const plus = makeSession('2026-07-02T13:00:00.000Z', '2026-07-02T14:00:00.000Z', 'Hall C', { levels: ['Plus'] })
       const phase3to5 = round([3, 4, 5])
-      const layout = computeDanceScheduleLevelLayout([plus, phase3to5], SLOTS, PLUS_INDEX, PLUS_INDEX, {
-        minPhaseIndex: 2,
-        maxPhaseIndex: 5,
-      })
+      const layout = computeDanceScheduleLevelLayout([plus, phase3to5], SLOTS, PLUS_INDEX, PLUS_INDEX)
 
-      // Ph 6 is in range but empty, so it gets no column.
+      // Empty phases (1, 2, 6) get no column.
       expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Plus', 'Ph 3', 'Ph 4', 'Ph 5'])
       expect(layout.placements.find((p) => p.session === phase3to5)).toMatchObject({ columnStart: 1, columnSpan: 3 })
     })
@@ -595,10 +589,7 @@ describe('computeDanceScheduleLevelLayout', () => {
       // MidWinter2027's Saturday: teaches sit under the phase below, leaving Ph 2 empty.
       const phase1 = round([1])
       const phase3 = round([3], '2026-07-02T14:00:00.000Z', '2026-07-02T15:00:00.000Z')
-      const layout = computeDanceScheduleLevelLayout([phase1, phase3], SLOTS, PLUS_INDEX, PLUS_INDEX, {
-        minPhaseIndex: 0,
-        maxPhaseIndex: 2,
-      })
+      const layout = computeDanceScheduleLevelLayout([phase1, phase3], SLOTS, PLUS_INDEX, PLUS_INDEX)
 
       // No Plus column either: nothing is at Plus.
       expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Ph 1', 'Ph 3'])
@@ -606,23 +597,21 @@ describe('computeDanceScheduleLevelLayout', () => {
       expect(layout.placements.find((p) => p.session === phase3)).toMatchObject({ columnStart: 1 })
     })
 
-    it('drops phases outside the range and sends a round session with no phase to Other', () => {
+    it('sends a round session with no phase to Other', () => {
       const phase2to3 = round([2, 3])
       // Overlaps phase2to3, so it goes to Other rather than floating.
       const noPhase = round([], '2026-07-02T13:30:00.000Z', '2026-07-02T14:30:00.000Z')
-      const layout = computeDanceScheduleLevelLayout([phase2to3, noPhase], SLOTS, PLUS_INDEX, PLUS_INDEX, {
-        minPhaseIndex: 2,
-        maxPhaseIndex: 3,
-      })
+      const layout = computeDanceScheduleLevelLayout([phase2to3, noPhase], SLOTS, PLUS_INDEX, PLUS_INDEX)
 
-      expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Ph 3', 'Other'])
-      expect(layout.placements.find((p) => p.session === phase2to3)).toMatchObject({ columnStart: 0, columnSpan: 1 })
-      expect(layout.placements.find((p) => p.session === noPhase)).toMatchObject({ columnStart: 1 })
+      expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Ph 2', 'Ph 3', 'Other'])
+      expect(layout.placements.find((p) => p.session === phase2to3)).toMatchObject({ columnStart: 0, columnSpan: 2 })
+      expect(layout.placements.find((p) => p.session === noPhase)).toMatchObject({ columnStart: 2 })
     })
 
-    it('shows no phase columns without a phase range, the round session going to Other', () => {
-      const layout = computeDanceScheduleLevelLayout([round([3])], SLOTS, PLUS_INDEX, PLUS_INDEX)
-      expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Other'])
+    it('shows no phase columns on a day with no phased round dancing', () => {
+      const plus = makeSession('2026-07-02T13:00:00.000Z', '2026-07-02T14:00:00.000Z', 'Hall C', { levels: ['Plus'] })
+      const layout = computeDanceScheduleLevelLayout([plus], SLOTS, PLUS_INDEX, PLUS_INDEX)
+      expect(layout.visibleSlots.map((slot) => slot.label)).toEqual(['Plus'])
     })
   })
 

@@ -3,11 +3,9 @@ import {
   loadStoredDanceScheduleFilters,
   resolveStoredDate,
   resolveStoredLevelRange,
-  resolveStoredPhaseRange,
   resolveStoredShowGca,
   saveDanceScheduleFilters,
 } from '../lib/danceScheduleFiltersStorage'
-import { PHASES, PHASE_LABELS, getPresentPhaseIndexRange, usesPhases } from '../lib/phaseOrder'
 import { filterDanceSessions } from '../lib/filterDanceSessions'
 import { groupDanceSessionsByDate } from '../lib/groupDanceSessionsByDate'
 import { pickDefaultDanceScheduleDate } from '../lib/pickDefaultDanceScheduleDate'
@@ -20,7 +18,6 @@ import {
   usesOptionalLevels,
   type LevelSlot,
 } from '../lib/levelOrder'
-import type { PhaseSliderProps } from '../components/DanceScheduleFilters'
 import type { DanceSession } from '../types/danceSchedule'
 import type { Weekday } from '../types/contentConfig'
 
@@ -38,22 +35,7 @@ export interface UseDanceScheduleFiltersResult {
   // low end. See getPresentLevelIndexRange (levelOrder.ts).
   minPresentLevelIndex: number
   maxPresentLevelIndex: number
-  // The round-dance phase slider's counterparts of the level fields above
-  // (phaseOrder.ts), over the fixed phase scale `phaseLabels`.
-  // hasPhasesOnSelectedDate omits that slider on a day (or event) with no
-  // phased round dancing.
-  phaseLabels: readonly string[]
-  minPhaseIndex: number
-  maxPhaseIndex: number
-  setPhaseRange: (minPhaseIndex: number, maxPhaseIndex: number) => void
-  minPresentPhaseIndex: number
-  maxPresentPhaseIndex: number
-  hasPhasesOnSelectedDate: boolean
-  // The fields above, shaped as DanceScheduleFilters's `phases` prop — undefined
-  // on a day with no phased round dancing, which omits the phase slider (and the
-  // level-columns view's phase columns).
-  phaseSlider: PhaseSliderProps | undefined
-  // Both sliders back to the selected day's full present range — the grids'
+  // The level slider back to the selected day's full present range — the grids'
   // "Show all levels" empty-state link.
   showAllLevels: () => void
   showGca: boolean
@@ -75,7 +57,7 @@ export interface UseDanceScheduleFiltersResult {
 // CLAUDE.md's "push data-fetching and side effects into hooks" convention. Shared by
 // both pages (same localStorage-persisted state, via danceScheduleFiltersStorage.ts)
 // so switching between the room-columns and level-columns views keeps the same
-// date/level-range/phase-range/GCA selection rather than resetting it.
+// date/level-range/GCA selection rather than resetting it.
 // `combineA1A2`/`combineC3BC4`/`combineAdvancedC1` (from the active content set's
 // config.yaml, via virtual:content-config) are build-time-constant feature flags,
 // not expected to change within a session — see docs/design/dance-schedule.md.
@@ -149,12 +131,6 @@ export function useDanceScheduleFilters(
   const [userMaxLevelIndex, setUserMaxLevelIndex] = useState(
     () => resolveStoredLevelRange(initialStoredFilters, slots.length).maxLevelIndex,
   )
-  const [userMinPhaseIndex, setUserMinPhaseIndex] = useState(
-    () => resolveStoredPhaseRange(initialStoredFilters, PHASES.length).minPhaseIndex,
-  )
-  const [userMaxPhaseIndex, setUserMaxPhaseIndex] = useState(
-    () => resolveStoredPhaseRange(initialStoredFilters, PHASES.length).maxPhaseIndex,
-  )
   const [showGca, setShowGca] = useState(() => resolveStoredShowGca(initialStoredFilters))
 
   // The effective range for the selected date — userMin/MaxLevelIndex trimmed into
@@ -187,22 +163,6 @@ export function useDanceScheduleFilters(
     setUserMaxLevelIndex(max)
   }
 
-  // The phase slider's counterpart of everything above for the level slider —
-  // the same SET-vs-SHOWN split, trimmed per day the same way.
-  const { minIndex: minPresentPhaseIndex, maxIndex: maxPresentPhaseIndex } = useMemo(
-    () => getPresentPhaseIndexRange(dateSessions),
-    [dateSessions],
-  )
-  const presentPhaseRange = { minIndex: minPresentPhaseIndex, maxIndex: maxPresentPhaseIndex }
-  const minPhaseIndex = clampLevelIndex(userMinPhaseIndex, presentPhaseRange)
-  const maxPhaseIndex = clampLevelIndex(userMaxPhaseIndex, presentPhaseRange)
-  const setPhaseRange = (min: number, max: number) => {
-    setUserMinPhaseIndex(min)
-    setUserMaxPhaseIndex(max)
-  }
-  const hasPhases = useMemo(() => usesPhases(sessions), [sessions])
-  const hasPhasesOnSelectedDate = useMemo(() => usesPhases(dateSessions), [dateSessions])
-
   // Persists the SETTING (userMin/MaxLevelIndex), not the per-day effective view —
   // otherwise a narrower day's trimmed range would overwrite the user's original
   // selection in storage too, the same bug the split above fixes, just one layer
@@ -214,11 +174,9 @@ export function useDanceScheduleFilters(
       selectedDateISO: selectedDate.toISOString(),
       minLevelIndex: userMinLevelIndex,
       maxLevelIndex: userMaxLevelIndex,
-      minPhaseIndex: userMinPhaseIndex,
-      maxPhaseIndex: userMaxPhaseIndex,
       showGca,
     })
-  }, [selectedDate, userMinLevelIndex, userMaxLevelIndex, userMinPhaseIndex, userMaxPhaseIndex, showGca])
+  }, [selectedDate, userMinLevelIndex, userMaxLevelIndex, showGca])
 
   // Tracks userMin/MaxLevelIndex (the persisted setting), not minLevelIndex/
   // maxLevelIndex (the per-day derived view) — otherwise every date switch that
@@ -246,33 +204,14 @@ export function useDanceScheduleFilters(
     })
   }, [userMinLevelIndex, userMaxLevelIndex, eventMinLevelIndex, eventMaxLevelIndex, slots])
 
-  // Same as dance_schedule_level_range above, for the phase slider — only at an
-  // event that has one.
-  const { minIndex: eventMinPhaseIndex, maxIndex: eventMaxPhaseIndex } = useMemo(
-    () => getPresentPhaseIndexRange(sessions),
-    [sessions],
-  )
-  useEffect(() => {
-    if (!hasPhases) return
-    const eventRange = { minIndex: eventMinPhaseIndex, maxIndex: eventMaxPhaseIndex }
-    trackEvent('dance_schedule_phase_range', {
-      min: PHASE_LABELS[clampLevelIndex(userMinPhaseIndex, eventRange)],
-      max: PHASE_LABELS[clampLevelIndex(userMaxPhaseIndex, eventRange)],
-    })
-  }, [hasPhases, userMinPhaseIndex, userMaxPhaseIndex, eventMinPhaseIndex, eventMaxPhaseIndex])
-
   const hasGcaOnSelectedDate = useMemo(
     () => dateSessions.some((session) => session.kind === 'structured' && !!session.gca),
     [dateSessions],
   )
 
   const visibleSessions = useMemo(
-    () =>
-      filterDanceSessions(sessions, selectedDate, minLevelIndex, maxLevelIndex, slots, {
-        minPhaseIndex,
-        maxPhaseIndex,
-      }),
-    [sessions, selectedDate, minLevelIndex, maxLevelIndex, slots, minPhaseIndex, maxPhaseIndex],
+    () => filterDanceSessions(sessions, selectedDate, minLevelIndex, maxLevelIndex, slots),
+    [sessions, selectedDate, minLevelIndex, maxLevelIndex, slots],
   )
 
   return {
@@ -285,27 +224,7 @@ export function useDanceScheduleFilters(
     setLevelRange,
     minPresentLevelIndex,
     maxPresentLevelIndex,
-    phaseLabels: PHASE_LABELS,
-    minPhaseIndex,
-    maxPhaseIndex,
-    setPhaseRange,
-    minPresentPhaseIndex,
-    maxPresentPhaseIndex,
-    hasPhasesOnSelectedDate,
-    phaseSlider: hasPhasesOnSelectedDate
-      ? {
-          labels: PHASE_LABELS,
-          minPhaseIndex,
-          maxPhaseIndex,
-          onPhaseRangeChange: setPhaseRange,
-          minPresentPhaseIndex,
-          maxPresentPhaseIndex,
-        }
-      : undefined,
-    showAllLevels: () => {
-      setLevelRange(minPresentLevelIndex, maxPresentLevelIndex)
-      setPhaseRange(minPresentPhaseIndex, maxPresentPhaseIndex)
-    },
+    showAllLevels: () => setLevelRange(minPresentLevelIndex, maxPresentLevelIndex),
     showGca,
     setShowGca,
     hasGcaOnSelectedDate,
