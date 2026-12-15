@@ -416,13 +416,17 @@
   pointer-events: none;
 }
 
-/* The □ (caller) / ○ (cuer) before each name on a card that has both — see
-   danceScheduleCardContent.tsx's hasCallerAndCuer. Slightly smaller than the
-   text, so the shapes don't outweigh the names they mark. Open, not
-   solid (■/●), so they don't read as list bullets. */
+/* The square (caller) / circle (cuer) before each name on a card that has both
+   — an inline SVG (StaffGlyph.tsx), so the square keeps sharp corners in every
+   font. Sized in em, a little shorter than a capital letter, so it scales with
+   the text-size preference and doesn't outweigh the name it marks. */
 .staffGlyph {
-  font-size: 0.8em;
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
   margin-right: 0.3em;
+  vertical-align: baseline;
+  overflow: visible;
 }
 
 /* Above the header cells (.roomHeader, z-index 2), under the corner (3). */

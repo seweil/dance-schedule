@@ -155,6 +155,11 @@ The Staff Schedule's partner line uses the same glyphs instead of
 card (every square-only event) is unchanged. The data model above stands.
 **Glyphs opened (2026-11-20):** □/○ instead of the solid ■/●, which read
 as generic list bullets.
+**Glyphs drawn as SVG (2026-12-15):** the square was hard to tell from the
+circle. At the glyph's small size many fonts round □'s corners, and no
+Unicode square is guaranteed sharp in every font, so `StaffGlyph.tsx` now
+draws an open square and circle as inline SVG instead, the same on every
+device.
 
 ### MS and MS Extended are distinct levels (2026-11-18)
 **Decision:** a new level code for "MainStream – Extended Application",

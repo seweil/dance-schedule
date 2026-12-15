@@ -64,7 +64,7 @@ test('the Dance Schedule gets phase columns, with each teach under the phase bel
   await expect(page.getByText('Teach Ph 5 -')).toBeVisible()
 })
 
-// A name line marked with the □ (caller) or ○ (cuer) glyph.
+// A name line marked with the square (caller) or circle (cuer) glyph.
 function markedName(page: Page, role: 'Caller' | 'Cuer', name: string) {
   return page.locator('p', { has: page.getByRole('img', { name: role }) }).filter({ hasText: name })
 }
