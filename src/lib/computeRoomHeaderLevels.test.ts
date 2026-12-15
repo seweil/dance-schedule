@@ -50,10 +50,15 @@ describe('computeRoomHeaderLevels', () => {
     expect(headerLevels).toEqual([''])
   })
 
-  it('treats a card with no level (a freeform session in a room) as breaking the column', () => {
-    const registration: DanceSession = { ...LUNCH, location: { kind: 'located', rooms: ['Hall'] } }
-    const { headerLevels } = computeRoomHeaderLevels([place(structured(['Plus']), 0), place(registration, 0)], 1)
-    expect(headerLevels).toEqual([''])
+  it('ignores a card with no level (a freeform session in a room), which keeps its own cell', () => {
+    const seminar: DanceSession = { ...LUNCH, location: { kind: 'located', rooms: ['Hall'] } }
+    const { headerLevels } = computeRoomHeaderLevels([place(structured(['Plus']), 0), place(seminar, 0)], 1)
+    expect(headerLevels).toEqual(['Plus'])
+  })
+
+  it('names no level for a column with only level-less cards', () => {
+    const seminar: DanceSession = { ...LUNCH, location: { kind: 'located', rooms: ['Hall'] } }
+    expect(computeRoomHeaderLevels([place(seminar, 0)], 1).headerLevels).toEqual([''])
   })
 
   it('ignores roomless sessions, which span every column', () => {

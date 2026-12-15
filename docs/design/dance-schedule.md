@@ -1799,10 +1799,13 @@ those cards drop their own level line (`computeRoomHeaderLevels.ts`, rendered
 via `StickyScrollGrid`'s optional `sublabel`). The header's `title` includes
 it too ("Willamette South (Hall A) (MS+)").
 - **Strict "same level":** `formatSessionLevels`' exact text, so a
-  multi-level card ("MS, MS+") or a freeform card in the room (no level at
-  all, e.g. "Education: Seminar") keeps the column mixed, and so do rounds
-  with different phases ("Rounds Ph 4" vs. "Rounds Ph 1"). Roomless sessions
-  span every column and are ignored.
+  multi-level card ("MS, MS+") keeps the column mixed, and so do rounds with
+  different phases ("Rounds Ph 4" vs. "Rounds Ph 1").
+- **Cards with no level are ignored:** a freeform session in the room (e.g.
+  "Education: Seminar") neither sets nor breaks the column's level; it stays
+  in its cell as usual. Revised the same day, per direct product decision —
+  the first version counted it as breaking the column. Roomless sessions span
+  every column and are ignored too.
 - **Spanning cards:** a multi-room card drops its level only if every column
   it covers names it in the header.
 - **Follows the filter:** narrowing the level slider can make a mixed column

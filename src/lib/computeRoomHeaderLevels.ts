@@ -3,8 +3,8 @@ import { formatSessionLevels } from './formatDanceSession'
 
 export interface RoomHeaderLevels {
   // One entry per visible room column: the level every card in that column
-  // shows, or '' when the column is mixed (or has a card with no level at all,
-  // e.g. a freeform session in a room).
+  // shows (cards with no level aside), or '' when the column is mixed or has
+  // no leveled card at all.
   headerLevels: string[]
   // Whether a card's level line is redundant with its column header(s) and
   // should be left off the card. True only when every column the card covers
@@ -21,8 +21,8 @@ function coveredColumns(placement: DanceSessionPlacement): number[] {
 // room column on the selected day — after the level filter — shows the same
 // level text, that text moves to the column header and off each card. Compares
 // formatSessionLevels' text exactly, so "Plus" and "Plus, A1" differ, as do
-// "Rounds Ph 3-5" and "Rounds Ph 2". Roomless sessions (they span every column
-// and carry no level) are ignored.
+// "Rounds Ph 3-5" and "Rounds Ph 2". Cards with no level (freeform sessions in
+// a room) and roomless sessions (which span every column) are ignored.
 export function computeRoomHeaderLevels(
   placements: readonly DanceSessionPlacement[],
   roomCount: number,
@@ -31,6 +31,9 @@ export function computeRoomHeaderLevels(
   for (const placement of placements) {
     if (placement.session.location.kind === 'roomless') continue
     const levels = formatSessionLevels(placement.session)
+    // A card with no level (a freeform session in the room, e.g. "Education:
+    // Seminar") neither breaks nor sets the column's level — it shows as usual.
+    if (!levels) continue
     for (const column of coveredColumns(placement)) {
       levelsByColumn[column]?.add(levels)
     }
