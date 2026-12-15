@@ -1790,17 +1790,27 @@ time axis) doesn't get one.
   each tick, so drift doesn't accumulate) and immediately on `visibilitychange`,
   since a backgrounded tab or installed PWA may have its timers throttled.
 
-### Room Schedule: a column that's all one level names it once, in its header (2026-12-15)
+### Room Schedule: a column that's (nearly) all one level names it once, in its header (2026-12-15)
 
-**Decision:** in the room-columns view only, if and only if every card in a
-room column — on the selected day, after the level filter — shows the same
-level text, that text becomes a second header line under the room name, and
-those cards drop their own level line (`computeRoomHeaderLevels.ts`, rendered
-via `StickyScrollGrid`'s optional `sublabel`). The header's `title` includes
-it too ("Willamette South (Hall A) (MS+)").
-- **Strict "same level":** `formatSessionLevels`' exact text, so a
-  multi-level card ("MS, MS+") keeps the column mixed, and so do rounds with
-  different phases ("Rounds Ph 4" vs. "Rounds Ph 1").
+**Decision:** in the room-columns view only, when every card in a room
+column — on the selected day, after the level filter — shows the same level
+text, give or take one or two exceptions, that text becomes a second header
+line under the room name, and those cards drop their own level line
+(`computeRoomHeaderLevels.ts`, rendered via `StickyScrollGrid`'s optional
+`sublabel`). The header's `title` includes it too ("Willamette South (Hall
+A) (MS+)").
+- **One or two exceptions:** the header names the most common level as long
+  as at most two cards differ from it (`EXCEPTION_LIMIT`) and they're
+  outnumbered by it. Each exception keeps its level line in its cell. Added
+  the same day, per direct product decision: one or two MS+ cards in an MS
+  room, and an "Intro to Plus" — for MS and MS+ dancers, so labeled "MS,
+  MS+" — in a Plus room (MidWinter2027's Saturday Hall C). Its Holiday Inn
+  column reads "A2" the same way, with "Intro to A" (Plus) and "Challenge"
+  (C1) as its two exceptions. The first version allowed no exceptions.
+- **"Same level" is exact text:** `formatSessionLevels`' output, so "Plus"
+  and "Plus, A1" differ, as do rounds with different phases ("Rounds Ph 4"
+  vs. "Rounds Ph 1") — a rounds room's phases are usually too varied to name
+  one.
 - **Cards with no level are ignored:** a freeform session in the room (e.g.
   "Education: Seminar") neither sets nor breaks the column's level; it stays
   in its cell as usual. Revised the same day, per direct product decision —
@@ -1809,14 +1819,15 @@ it too ("Willamette South (Hall A) (MS+)").
 - **Spanning cards:** a multi-room card drops its level only if every column
   it covers names it in the header.
 - **Follows the filter:** narrowing the level slider can make a mixed column
-  uniform, so the header and cards update with it.
+  qualify, so the header and cards update with it.
 - **Header layout:** the two-line clamp on long room names moved from
   `.roomHeader` to the name itself (`.columnLabel`), so the level line is
   never the one clamped away. The inner class names deliberately avoid the
   substring "roomHeader", which tests use to count columns.
 
 **Why:** direct product decision — a column that's all one level repeated it
-on every card.
+on every card, and a cell or two at another level is clearer noted as an
+exception than by keeping the whole column per-card.
 
 ## Open questions
 
