@@ -13,6 +13,9 @@ export interface StickyScrollGridColumn {
   key: string
   title: string
   label: ReactNode
+  // An optional second header line under the label — the Room Schedule's
+  // whole-column level (computeRoomHeaderLevels.ts).
+  sublabel?: string
 }
 
 export interface StickyScrollGridProps {
@@ -93,9 +96,10 @@ export function StickyScrollGrid({
               key={column.key}
               className={styles.roomHeader}
               style={{ gridRow: 1, gridColumn: index + 2 }}
-              title={column.title}
+              title={column.sublabel ? `${column.title} (${column.sublabel})` : column.title}
             >
-              {column.label}
+              <span className={styles.columnLabel}>{column.label}</span>
+              {column.sublabel && <span className={styles.columnSublabel}>{column.sublabel}</span>}
             </div>
           ))}
           {headerDividerColumns.map((column) => (

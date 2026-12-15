@@ -1790,6 +1790,31 @@ time axis) doesn't get one.
   each tick, so drift doesn't accumulate) and immediately on `visibilitychange`,
   since a backgrounded tab or installed PWA may have its timers throttled.
 
+### Room Schedule: a column that's all one level names it once, in its header (2026-12-15)
+
+**Decision:** in the room-columns view only, if and only if every card in a
+room column — on the selected day, after the level filter — shows the same
+level text, that text becomes a second header line under the room name, and
+those cards drop their own level line (`computeRoomHeaderLevels.ts`, rendered
+via `StickyScrollGrid`'s optional `sublabel`). The header's `title` includes
+it too ("Willamette South (Hall A) (MS+)").
+- **Strict "same level":** `formatSessionLevels`' exact text, so a
+  multi-level card ("MS, MS+") or a freeform card in the room (no level at
+  all, e.g. "Education: Seminar") keeps the column mixed, and so do rounds
+  with different phases ("Rounds Ph 4" vs. "Rounds Ph 1"). Roomless sessions
+  span every column and are ignored.
+- **Spanning cards:** a multi-room card drops its level only if every column
+  it covers names it in the header.
+- **Follows the filter:** narrowing the level slider can make a mixed column
+  uniform, so the header and cards update with it.
+- **Header layout:** the two-line clamp on long room names moved from
+  `.roomHeader` to the name itself (`.columnLabel`), so the level line is
+  never the one clamped away. The inner class names deliberately avoid the
+  substring "roomHeader", which tests use to count columns.
+
+**Why:** direct product decision — a column that's all one level repeated it
+on every card.
+
 ## Open questions
 
 - Adjacency of a multi-room `ROOMS:`/ditto session's columns isn't

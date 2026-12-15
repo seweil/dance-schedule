@@ -312,16 +312,33 @@
   padding: var(--space-sm);
   font-weight: bold;
   text-align: center;
-  /* Up to two lines, then "…" — one line cut long room names off at the part
-     that tells them apart ("Conference Ro…" for two different rooms). The
-     full name is still the header's title (StickyScrollGrid.tsx). */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+}
+
+/* Up to two lines, then "…" — one line cut long room names off at the part
+   that tells them apart ("Conference Ro…" for two different rooms). The full
+   name is still the header's title (StickyScrollGrid.tsx). On the label alone,
+   not the whole header, so an optional .columnSublabel below it is never
+   the line that gets clamped away. */
+.columnLabel {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
+}
+
+/* The Room Schedule's whole-column level (computeRoomHeaderLevels.ts), under
+   the room name — the same line the column's cards would otherwise each repeat. */
+.columnSublabel {
+  font-weight: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* One label per time-axis mark — every mark is, by construction, a real event

@@ -5,6 +5,7 @@ import {
   type DanceSessionPlacement,
 } from '../lib/computeDanceScheduleLayout'
 import { computeEmptyGridCells } from '../lib/computeEmptyGridCells'
+import { computeRoomHeaderLevels } from '../lib/computeRoomHeaderLevels'
 import { cuerLineContent, detailsContent } from '../lib/danceScheduleCardContent'
 import {
   formatSessionCuers,
@@ -27,9 +28,12 @@ const TIME_COLUMN_WIDTH = '4.375rem'
 function SessionCard({
   placement,
   showGca,
+  levelInHeader,
 }: {
   placement: DanceSessionPlacement
   showGca: boolean
+  // The column header already names this card's level — see computeRoomHeaderLevels.
+  levelInHeader: boolean
 }) {
   const { session, rowStart, rowSpan, columnStart, columnSpan } = placement
   const isRoomless = session.location.kind === 'roomless'
@@ -45,7 +49,7 @@ function SessionCard({
     backgroundColor,
     '--card-bg': backgroundColor,
   }
-  const levels = formatSessionLevels(session)
+  const levels = levelInHeader ? '' : formatSessionLevels(session)
   const gca = formatSessionGca(session)
   const showGcaLine = !isRoomless && showGca && !!gca
   const cuers = isRoomless ? '' : formatSessionCuers(session)
@@ -95,10 +99,16 @@ export function DanceScheduleGrid({
 
   const gridTemplateColumns = `${TIME_COLUMN_WIDTH} repeat(${Math.max(visibleRooms.length, 1)}, ${ROOM_COLUMN_WIDTH})`
   const emptyCells = computeEmptyGridCells(totalRows, visibleRooms.length, placements)
+  const { headerLevels, isLevelInHeader } = computeRoomHeaderLevels(placements, visibleRooms.length)
 
   return (
     <StickyScrollGrid
-      columns={visibleRooms.map((room) => ({ key: room, title: room, label: formatRoomName(room) }))}
+      columns={visibleRooms.map((room, index) => ({
+        key: room,
+        title: room,
+        label: formatRoomName(room),
+        sublabel: headerLevels[index] || undefined,
+      }))}
       gridTemplateColumns={gridTemplateColumns}
       totalRows={totalRows}
       emptyCells={emptyCells}
@@ -108,7 +118,12 @@ export function DanceScheduleGrid({
       {placements.map((placement, index) => (
         // Placements have no stable id of their own (a non-contiguous multi-room
         // session produces several for the same session) — index is stable per render.
-        <SessionCard key={index} placement={placement} showGca={showGca} />
+        <SessionCard
+          key={index}
+          placement={placement}
+          showGca={showGca}
+          levelInHeader={isLevelInHeader(placement)}
+        />
       ))}
     </StickyScrollGrid>
   )

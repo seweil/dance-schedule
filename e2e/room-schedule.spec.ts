@@ -10,6 +10,30 @@ test('nav links to the room schedule page, which renders the default date\'s gri
   await expect(page.locator('[class*="roomHeader"]').first()).toBeVisible()
 })
 
+test('a room column that is all one level names it once, in its header, instead of on each card', async ({
+  page,
+}) => {
+  await page.goto('/automated-testing/room-schedule')
+  const cardLevels = page.locator('p[class*="levels"]')
+  const headerLevels = page.locator('[class*="columnSublabel"]')
+  await expect(cardLevels.first()).toBeVisible()
+  const cardLevelsBefore = await cardLevels.count()
+
+  // Narrow the level slider to its top level alone (the min thumb can't pass
+  // the max), which leaves every visible session at that one level.
+  const maxThumb = page.getByRole('slider', { name: 'Maximum level' })
+  const topLevel = await maxThumb.getAttribute('aria-valuenow')
+  const minThumb = page.getByRole('slider', { name: 'Minimum level' })
+  await minThumb.focus()
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('ArrowRight')
+  }
+  await expect(minThumb).toHaveAttribute('aria-valuenow', topLevel!)
+
+  await expect(headerLevels.first()).toBeVisible()
+  expect(await cardLevels.count()).toBeLessThan(cardLevelsBefore)
+})
+
 test('the redundant "Dancing -" prefix is omitted, and the caller name renders bold', async ({
   page,
 }) => {

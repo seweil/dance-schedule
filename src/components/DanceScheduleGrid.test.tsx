@@ -30,6 +30,16 @@ const ROOMLESS_SESSION: DanceSession = {
   description: 'Lunch Break',
 }
 
+// A second, different-level card in column 0, so a test about a card's own level
+// line isn't affected by the whole-column level moving to the header.
+const MIXED_LEVEL_PLACEMENT = {
+  session: { ...STRUCTURED_SESSION, levels: ['MS'], callers: ['Other Caller'] } as DanceSession,
+  rowStart: 11,
+  rowSpan: 1,
+  columnStart: 0,
+  columnSpan: 1,
+}
+
 function makeLayout(overrides: Partial<DanceScheduleLayout> = {}): DanceScheduleLayout {
   return {
     visibleRooms: ['Ballroom Centre'],
@@ -256,6 +266,7 @@ describe('DanceScheduleGrid', () => {
         layout={makeLayout({
           placements: [
             { session: longCallerSession, rowStart: 3, rowSpan: 1, columnStart: 0, columnSpan: 1 },
+            MIXED_LEVEL_PLACEMENT,
           ],
         })}
         showGca
@@ -282,6 +293,7 @@ describe('DanceScheduleGrid', () => {
           // wraps to a second line.
           placements: [
             { session: longCallerSession, rowStart: 3, rowSpan: 8, columnStart: 0, columnSpan: 1 },
+            MIXED_LEVEL_PLACEMENT,
           ],
         })}
         showGca
@@ -291,6 +303,43 @@ describe('DanceScheduleGrid', () => {
 
     expect(container.querySelector('p.levels')?.textContent).toBe('SSD')
     expect(container.querySelector('p.details')?.textContent).toBe('Michael Maltenfort')
+  })
+
+  describe('whole-column level in the header', () => {
+    const plus = (callers: string[]): DanceSession => ({ ...STRUCTURED_SESSION, levels: ['Plus'], callers })
+
+    it('moves the level to the header when every card in the column shares it, and leaves mixed columns alone', () => {
+      const { container } = render(
+        <DanceScheduleGrid
+          layout={makeLayout({
+            visibleRooms: ['Ballroom Centre', 'Ballroom West'],
+            placements: [
+              { session: plus(['Caller A']), rowStart: 3, rowSpan: 1, columnStart: 0, columnSpan: 1 },
+              { session: plus(['Caller B']), rowStart: 5, rowSpan: 1, columnStart: 0, columnSpan: 1 },
+              { session: plus(['Caller C']), rowStart: 3, rowSpan: 1, columnStart: 1, columnSpan: 1 },
+              {
+                session: { ...STRUCTURED_SESSION, levels: ['MS'], callers: ['Caller D'] },
+                rowStart: 5,
+                rowSpan: 1,
+                columnStart: 1,
+                columnSpan: 1,
+              },
+            ],
+          })}
+          showGca
+          onShowAllLevels={() => {}}
+        />,
+      )
+
+      const headers = [...container.querySelectorAll('.roomHeader')]
+      expect(headers.map((h) => h.querySelector('.columnSublabel')?.textContent ?? null)).toEqual([
+        'Plus',
+        null,
+      ])
+      expect(headers[0]).toHaveAttribute('title', 'Ballroom Centre (Plus)')
+      // Only the mixed column's two cards keep a level line.
+      expect([...container.querySelectorAll('p.levels')].map((p) => p.textContent)).toEqual(['Plus', 'MS'])
+    })
   })
 
   it('renders one card per placement even when several share the same session', () => {
